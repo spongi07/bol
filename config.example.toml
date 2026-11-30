@@ -1,0 +1,38 @@
+# Kopieer naar config.toml en pas aan. Alles is optioneel; dit zijn de standaardwaarden.
+# Geheimen (bol-wachtwoorden, TradeTracker) horen NIET in dit bestand maar in
+# omgevingsvariabelen of GitHub Secrets: BOL_SITE_ID, BOL_CLIENT_ID, BOL_CLIENT_SECRET,
+# BOL_FTP_USER, BOL_FTP_PASSWORD, LIDL_DEEPLINK_TEMPLATE.
+
+data_dir = "data"
+out_dir = "out"
+
+[filters]
+min_discount_pct = 25        # alleen deals met minstens 25% korting
+min_price = 2.0
+skip_recommended_price_only = false   # true = korting t.o.v. adviesprijs overslaan
+
+[lidl]
+enabled = true
+max_categories = 40
+# Leeg = categorieën van de Lidl-homepage gebruiken. Of kies zelf, bijvoorbeeld:
+# categories = ["/h/keukenapparatuur/h10067522", "/h/batterij-gereedschap/h10067531"]
+categories = []
+
+[pepper]
+rss_feeds = ["/rss/nieuw", "/rss/heet"]
+groups = ["boodschappen", "elektronica", "wonen", "tuin", "speelgoed", "sport-outdoor"]
+group_pages = 1
+merchants = ["lidl.nl", "bol.com"]
+duplicate_threshold = 0.55   # vanaf hier "controleer even"; vanaf 0.85 "waarschijnlijk dubbel"
+lookback_days = 60
+
+[bol]
+feed_groups = ["kitchen-household", "sda"]   # zie README voor alle 26 groepen
+
+[site]
+title = "Mijn dealsite"
+output_dir = "site"
+content_dir = "content"
+
+[http]
+user_agent = "dealradar/0.1 (personal deal finder)"

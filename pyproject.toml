@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dealradar"
+version = "0.1.0"
+description = "Vindt aanbiedingen bij Lidl (en later bol), controleert of ze al op Pepper staan en maakt concepten en een affiliate-site."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31",
+    "beautifulsoup4>=4.12",
+    "tzdata; platform_system == \"Windows\"",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+dealradar = "dealradar.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["dealradar*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
