@@ -10,6 +10,7 @@ copied marketing text and wants your own words.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from urllib.parse import quote_plus
@@ -38,34 +39,39 @@ PEPPER_CATEGORIES = [
     "Services & Contracten",
 ]
 
-# First matching keyword (in the shop's category path or title) wins.
-CATEGORY_RULES: list[tuple[tuple[str, ...], str]] = [
-    (("gaming", "videogame", "playstation", "xbox", "nintendo", "console"), "Gaming"),
-    (("eten", "drinken", "supermarkt", "voorraadkast", "groente", "fruit", "vlees", "vis ", "zuivel",
-      "bakkerij", "snoep", "snack", "dranken", "diepvries", "kaas", "koffie", "thee", "food"), "Boodschappen"),
-    (("telefoon", "telefonie", "smartphone", "tablet", "mobiel", "router"), "Telecom & Internet"),
-    (("multimedia", "elektronica", "computer", "laptop", "tv", "audio", "beeld", "geluid",
-      "sound", "camera", "printer", "koptelefoon"), "Elektronica"),
-    (("baby", "kind", "speelgoed", "toys", "school"), "Familie & Kinderen"),
-    (("beauty", "verzorging", "gezondheid", "health", "parfum", "perfumery", "wellness", "scheer"),
+# Ordered rules; the first match wins. They are tried on the shop's category path
+# first (e.g. Lidl "Assortiment/Sport en hobby/Autotoebehoren/..."), and only when
+# nothing matches there, on the product title. Specific rules come before broad
+# ones: "Autotoebehoren" sits under "Sport en hobby", "Kindermode" under "Mode".
+CATEGORY_RULES: list[tuple[str, str]] = [
+    (r"cosmetica|mooi & gezond|verzorging|gezondheid|beauty|parfum|perfumery|\bhealth|wellness|scheer",
      "Beauty & Gezondheid"),
-    (("mode", "kleding", "schoenen", "fashion", "accessoires", "sieraden", "tassen"), "Mode & Accessoires"),
-    (("auto", "motor", "fiets"), "Auto & Motor"),
-    (("sport", "fitness", "outdoor", "kamperen", "hardlopen", "wintersport", "watersport", "camping"),
-     "Sport & Outdoor"),
-    (("tuin", "klussen", "gereedschap", "werkplaats", "bouwen", "diy", "doe-het-zelf", "accu",
-      "bloemen", "planten", "barbecue", "bbq"), "Tuin & Doe-het-zelf"),
-    (("boek", "film", "muziek", "entertainment", "hobby", "naaimachine", "creatief", "reading"),
+    (r"\bgaming\b|videogame|playstation|xbox|nintendo|\bconsoles?\b", "Gaming"),
+    (r"autotoebehoren|\bauto\b|\bmotor\b", "Auto & Motor"),
+    (r"telecom|telefo|smartphone|tablet|\bmobile?\b|router|navigatie", "Telecom & Internet"),
+    (r"multimedia|elektronica|computer|laptop|\btv\b|audio|beeld & geluid|\bsound|camera|foto & video|"
+     r"smart home|koptelefoon|printer", "Elektronica"),
+    (r"boeken|\bboek\b|\bfilm|muziek|entertainment|naaien|schilderen|tekenen|naaimachine|reading",
      "Cultuur & Vrije Tijd"),
-    (("koffer", "reis"), "Reizen"),
+    (r"koffer|\breis", "Reizen"),
+    (r"\bmode\b|kleding|schoenen|fashion|sieraden|tassen", "Mode & Accessoires"),
+    (r"kinderwereld|\bbaby|speelgoed|\btoys\b|kinder", "Familie & Kinderen"),
+    (r"\btuin|klussen|gereedschap|garage|werkplaats|bouwen|renoveren|\bdiy\b|doe-het-zelf|\baccu|"
+     r"barbecue|\bbbq\b|grill|planten|bloemen|sanitair", "Tuin & Doe-het-zelf"),
+    (r"sport|fitness|outdoor|kamperen|camping|fiets|scooter|hardlopen|wintersport|watersport",
+     "Sport & Outdoor"),
+    (r"\bfood\b|f\+v|\bwijn|levensmiddelen|\beten\b|drinken|supermar|voorraadkast|groente|fruit|vlees|"
+     r"zuivel|bakkerij|snoep|snack|dranken|diepvries", "Boodschappen"),
+    (r"keuken|huishoud|wonen|slapen|beddengoed|\bwoon|lamp|verlichting|meubel|badkamer|kitchen|"
+     r"household|interior", "Home & Living"),
 ]
 
 
 def pepper_category(deal: Deal) -> str:
-    haystack = f" {deal.category_path} {deal.title} ".lower()
-    for keywords, category in CATEGORY_RULES:
-        if any(k in haystack for k in keywords):
-            return category
+    for text in (deal.category_path, deal.title):
+        for pattern, category in CATEGORY_RULES:
+            if text and re.search(pattern, text, re.IGNORECASE):
+                return category
     return "Home & Living"
 
 

@@ -136,7 +136,23 @@ def test_draft_warns_about_recommended_price():
 
 
 def test_category_mapping():
-    assert pepper_category(deal("Accu-boormachine", category_path="Klussen & tuin/Accugereedschap")) == \
-        "Tuin & Doe-het-zelf"
-    assert pepper_category(deal("Smart TV 55 inch", category_path="Elektronica & toebehoren")) == "Elektronica"
+    cases = {
+        "Assortiment/Keuken & Huishouden/Keukenapparatuur/Koffie/Koffie toebehoren/Melkopschuimers": "Home & Living",
+        "Assortiment/Sport en hobby/Autotoebehoren/Overige autoaccessoires": "Auto & Motor",
+        "Assortiment/Tuin & Klussen/Garage/Machines & Apparatuur/Compressoren": "Tuin & Doe-het-zelf",
+        "Assortiment/Sport en hobby/Outdoor/Kampeeruitrusting/Thermoskannen": "Sport & Outdoor",
+        "Assortiment/Wonen en slapen/Beddengoed en matrassen/Hoeslakens": "Home & Living",
+        "Assortiment/Wonen en slapen/Tuinmeubelen": "Tuin & Doe-het-zelf",
+        "Assortiment/Mode/Kindermode": "Mode & Accessoires",
+        "Assortiment/Kinderwereld/Speelgoed": "Familie & Kinderen",
+        "Assortiment/Levensmiddelen & drogisterij/Cosmetica voor baby & kind": "Beauty & Gezondheid",
+        "Assortiment/Multimedia/ Telecom & navigatie": "Telecom & Internet",
+        "Assortiment/Multimedia/TV en audio": "Elektronica",
+        "Assortiment/Boeken & media/Kinder- en jeugdboeken": "Cultuur & Vrije Tijd",
+        "Eten & drinken/Snoep & snacks": "Boodschappen",
+    }
+    for path, expected in cases.items():
+        assert pepper_category(deal("Product", category_path=path)) == expected, path
+    # "automatische" is not "auto"; without a path the title decides
+    assert pepper_category(deal("Volautomatische koffiemachine")) == "Home & Living"
     assert pepper_category(deal("Iets onbekends")) == "Home & Living"
